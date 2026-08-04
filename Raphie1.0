@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raphie OS</title>
+<style>
+:root{--bg:#f6f0ed;--card:#fffdfa;--text:#302a29;--muted:#786d69;--accent:#b77b87;--line:#e5d8d3;--shadow:0 12px 34px #6c4b4314}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:#fffdfaec;border-right:1px solid var(--line);padding:22px 16px}
+.brand{display:flex;gap:12px;align-items:center;padding:6px 8px 20px}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#d7aeb6);display:grid;place-items:center;color:#fff;font-weight:800}
+.brand h1{font-size:18px;margin:0}
+.brand p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.group{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:18px 10px 6px}
+.nav{width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:12px;color:var(--text);margin:2px 0}
+.nav:hover,.nav.active{background:#f1e5e2;color:#8f5864}
+.main{padding:28px;min-width:0}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:22px}
+.top h2{margin:2px 0 0}
+.date{font-size:12px;color:#8f5864;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.actions{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);padding:10px 14px;border-radius:11px;cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.page{display:none}
+.page.active{display:block}
+.hero{background:linear-gradient(135deg,#fffdfa,#efe0df);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow);margin-bottom:20px}
+.hero h3{font:36px Georgia,serif;margin:4px 0 8px}
+.hero p,.card p{color:var(--muted);line-height:1.6}
+.grid{display:grid;gap:15px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 7px 22px #6c4b430c}
+.card h4{margin:0 0 6px}
+.metric{font-size:27px;font-weight:800;margin-top:8px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:25px 0 11px}
+.section h3{margin:0}
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.quick button{border:1px solid var(--line);background:var(--card);padding:14px 8px;border-radius:13px}
+.quick b{display:block;font-size:19px;margin-bottom:5px}
+.table{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:15px}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{font-size:10px;text-transform:uppercase;color:var(--muted);background:#fbf6f4}
+.empty{text-align:center;color:var(--muted);padding:28px}
+.badge{background:#f1e5e2;color:#8f5864;padding:5px 8px;border-radius:999px;font-size:11px}
+.list>div{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.list>div:last-child{border-bottom:0}
+.list small{display:block;color:var(--muted);margin-top:3px}
+.modal-bg{position:fixed;inset:0;background:#2f272666;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-bg.open{display:flex}
+.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--card);border-radius:20px;padding:21px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.x{border:0;background:transparent;font-size:24px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{display:grid;gap:6px;font-size:12px;color:var(--muted);font-weight:700}
+.form input,.form select,.form textarea{padding:10px 11px;border:1px solid var(--line);border-radius:10px}
+.full{grid-column:1/-1}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--text);color:white;padding:11px 15px;border-radius:10px;opacity:0;transition:.2s}
+.toast.show{opacity:1}
+.menu{display:none}
+.hidden{display:none}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}.quick{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:20;width:270px;transform:translateX(-105%);transition:.2s}.side.open{transform:none}.main{padding:18px}.menu{display:inline-block}.g4,.g3,.g2,.form{grid-template-columns:1fr}.quick{grid-template-columns:repeat(2,1fr)}.hero h3{font-size:29px}.actions .btn:not(.primary){display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" id="side">
+  <div class="brand"><div class="logo">R</div><div><h1>Raphie OS</h1><p>Seu sistema pessoal</p></div></div>
+  <div class="group">Principal</div>
+  <button class="nav active" data-page="home">🏡 Home</button>
+  <button class="nav" data-page="dashboard">📈 Dashboard</button>
+  <button class="nav" data-page="finance">💰 Finanças</button>
+  <button class="nav" data-page="freelas">💵 Freelas</button>
+  <div class="group">Profissional</div>
+  <button class="nav" data-page="act">💼 Trabalho ACT</button>
+  <button class="nav" data-page="design">🎨 Design Studio</button>
+  <button class="nav" data-page="studies">📚 Estudos</button>
+  <div class="group">Vida e projetos</div>
+  <button class="nav" data-page="book">📖 The Pagan Child</button>
+  <button class="nav" data-page="house">🏠 Casa</button>
+  <button class="nav" data-page="luke">🐱 Luke</button>
+  <button class="nav" data-page="health">❤️ Saúde</button>
+  <button class="nav" data-page="wishlist">✨ Wishlist</button>
+  <button class="nav" data-page="goals">🎯 Metas</button>
+  <div class="group">Sistema</div>
+  <button class="nav" data-page="ideas">💡 Ideias</button>
+  <button class="nav" data-page="commands">⚙️ Central de Comandos</button>
+</aside>
+<main class="main">
+<header class="top">
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="btn menu" id="menu">☰</button>
+    <div><div class="date" id="date"></div><h2 id="title">Home</h2></div>
+  </div>
+  <div class="actions">
+    <button class="btn" data-open="task">+ Tarefa</button>
+    <button class="btn" data-open="transaction">+ Lançamento</button>
+    <button class="btn primary" data-open="quick">＋ Criar</button>
+  </div>
+</header>
+
+<section class="page active" id="home">
+  <div class="hero"><div class="date">Bem-vinda ao seu espaço</div><h3>Olá, Raphie.</h3><p>Organize suas finanças, seu trabalho, seus freelas, sua casa e o universo de <em>The Pagan Child</em> em um só lugar.</p></div>
+  <div class="grid g4">
+    <div class="card"><h4>Saldo do mês</h4><div class="metric" id="balance">R$ 0,00</div></div>
+    <div class="card"><h4>Receita extra (freelas pagos)</h4><div class="metric" id="extra">R$ 0,00</div></div>
+    <div class="card"><h4>Tarefas abertas</h4><div class="metric" id="tasksCount">0</div></div>
+    <div class="card"><h4>Meta principal</h4><div class="metric">Reserva</div></div>
+  </div>
+  <div class="section"><h3>Atalhos rápidos</h3><small>Ctrl/Cmd + K</small></div>
+  <div class="quick">
+    <button data-open="transaction" data-type="Despesa"><b>−</b>Despesa</button>
+    <button data-open="transaction" data-type="Receita"><b>＋</b>Receita</button>
+    <button data-open="freela"><b>💼</b>Freela</button>
+    <button data-open="task"><b>✓</b>Tarefa</button>
+    <button data-open="chapter"><b>✍️</b>Capítulo</button>
+    <button data-open="idea"><b>💡</b>Ideia</button>
+  </div>
+  <div class="grid g2" style="margin-top:20px">
+    <div class="card"><h4>Próximas tarefas</h4><div class="list" id="taskList"><div class="empty">Nenhuma tarefa.</div></div></div>
+    <div class="card"><h4>Foco atual</h4><p>Organizar finanças, atualizar portfólio e continuar The Pagan Child.</p></div>
+  </div>
+</section>
+
+<section class="page" id="dashboard">
+  <div class="hero"><h3>Dashboard</h3><p>Visão geral do mês atual.</p></div>
+  <div class="grid g4">
+    <div class="card"><h4>Receitas do mês</h4><div class="metric" id="income">R$ 0,00</div></div>
+    <div class="card"><h4>Despesas do mês</h4><div class="metric" id="expense">R$ 0,00</div></div>
+    <div class="card"><h4>Saldo do mês</h4><div class="metric" id="dashBalance">R$ 0,00</div></div>
+    <div class="card"><h4>Freelas pagos (total)</h4><div class="metric" id="dashExtra">R$ 0,00</div></div>
+  </div>
+</section>
+
+<section class="page" id="finance">
+  <div class="hero"><h3>Finanças</h3><p>Receitas, despesas, cartões, parcelamentos e metas.</p></div>
+  <div class="section"><h3>Movimentações</h3><button class="btn primary" data-open="transaction">+ Novo</button></div>
+  <div class="table"><table><thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Categoria</th><th>Valor</th><th></th></tr></thead><tbody id="transactions"></tbody></table><div class="empty" id="transactionsEmpty">Nenhuma movimentação.</div></div>
+</section>
+
+<section class="page" id="freelas">
+  <div class="hero"><h3>Freelas</h3><p>Clientes, propostas, prazos, entregas e pagamentos.</p></div>
+  <div class="section"><h3>Pipeline</h3><button class="btn primary" data-open="freela">+ Novo</button></div>
+  <div class="table"><table><thead><tr><th>Projeto</th><th>Cliente</th><th>Status</th><th>Prazo</th><th>Valor</th><th></th></tr></thead><tbody id="freelasTable"></tbody></table><div class="empty" id="freelasEmpty">Nenhum freela.</div></div>
+</section>
+
+<section class="page" id="act"><div class="hero"><h3>Trabalho ACT</h3><p>Processos societários, DBE, FCN, Junta Comercial, DREI, CNAEs, protocolos, exigências e prazos.</p></div><div class="grid g3"><div class="card"><h4>Processos</h4><p>Empresas e andamento.</p></div><div class="card"><h4>Modelos</h4><p>Contratos e checklists.</p></div><div class="card"><h4>Prazos</h4><p>Entregas e pendências.</p></div></div><p style="color:var(--muted);font-size:12px;margin-top:14px">Módulo ainda não conectado a dados — placeholder para próxima etapa.</p></section>
+<section class="page" id="design"><div class="hero"><h3>Design Studio</h3><p>Portfólio, briefings, serviços, referências, paletas e depoimentos.</p></div><div class="grid g3"><div class="card"><h4>Portfólio</h4><p>Projetos selecionados.</p></div><div class="card"><h4>Serviços</h4><p>Social media, branding e apresentações.</p></div><div class="card"><h4>Referências</h4><p>Moodboards e inspirações.</p></div></div><p style="color:var(--muted);font-size:12px;margin-top:14px">Módulo ainda não conectado a dados — placeholder para próxima etapa.</p></section>
+<section class="page" id="studies"><div class="hero"><h3>Estudos</h3><p>EBAC, cursos, aulas, livros, anotações e certificados.</p></div><p style="color:var(--muted);font-size:12px">Módulo ainda não conectado a dados — placeholder para próxima etapa.</p></section>
+<section class="page" id="book"><div class="hero"><h3>The Pagan Child</h3><p>Personagens, capítulos, cronologia, Silver Creek, religião, investigação e ambientação.</p></div><div class="grid g4"><div class="card"><h4>Personagens</h4><div class="metric">Haia</div></div><div class="card"><h4>Capítulos</h4><div class="metric" id="chaptersCount">0</div></div><div class="card"><h4>Ambientação</h4><div class="metric">Silver Creek</div></div><div class="card"><h4>Religião</h4><div class="metric">Dossiê</div></div><div class="section full"><h3>Capítulos e cenas</h3><button class="btn primary" data-open="chapter">+ Novo</button></div><div class="card full"><div class="list" id="chapterList"><div class="empty">Nenhum capítulo.</div></div></div></div></section>
+<section class="page" id="house"><div class="hero"><h3>Casa</h3><p>Limpeza, lavanderia, mercado, contas e organização.</p></div><p style="color:var(--muted);font-size:12px">Módulo ainda não conectado a dados — placeholder para próxima etapa.</p></section>
+<section class="page" id="luke"><div class="hero"><h3>Luke</h3><p>Vacinas, veterinário, peso, medicamentos, ração, areia e despesas.</p></div><p style="color:var(--muted);font-size:12px">Módulo ainda não conectado a dados — placeholder para próxima etapa.</p></section>
+<section class="page" id="health"><div class="hero"><h3>Saúde</h3><p>Água, sono, humor, ansiedade, consultas e autocuidado.</p></div><p style="color:var(--muted);font-size:12px">Módulo ainda não conectado a dados — placeholder para próxima etapa.</p></section>
+<section class="page" id="wishlist"><div class="hero"><h3>Wishlist</h3><p>Compras planejadas por prioridade, preço e regra de espera.</p></div><p style="color:var(--muted);font-size:12px">Módulo ainda não conectado a dados — placeholder para próxima etapa.</p></section>
+<section class="page" id="goals"><div class="hero"><h3>Metas</h3><p>Objetivos financeiros, profissionais, pessoais e criativos.</p></div><p style="color:var(--muted);font-size:12px">Módulo ainda não conectado a dados — placeholder para próxima etapa.</p></section>
+
+<section class="page" id="ideas">
+  <div class="hero"><h3>Ideias</h3><p>Registro de ideias por área e prioridade.</p></div>
+  <div class="section"><h3>Todas as ideias</h3><button class="btn primary" data-open="idea">+ Nova</button></div>
+  <div class="card"><div class="list" id="ideaList"><div class="empty">Nenhuma ideia registrada.</div></div></div>
+</section>
+
+<section class="page" id="commands">
+  <div class="hero"><h3>Central de Comandos</h3><p>D: despesa • R: receita • T: tarefa • F: freela • C: capítulo • I: ideia • Esc: fechar</p></div>
+  <div class="grid g3">
+    <button class="btn" data-open="transaction" data-type="Despesa">Nova despesa (D)</button>
+    <button class="btn" data-open="transaction" data-type="Receita">Nova receita (R)</button>
+    <button class="btn" data-open="task">Nova tarefa (T)</button>
+    <button class="btn" data-open="freela">Novo freela (F)</button>
+    <button class="btn" data-open="chapter">Novo capítulo (C)</button>
+    <button class="btn" data-open="idea">Nova ideia (I)</button>
+    <button class="btn" id="export">Exportar backup</button>
+    <button class="btn" id="importBtn">Importar backup</button>
+    <input type="file" id="importFile" accept="application/json" class="hidden">
+    <button class="btn" id="clear">Limpar dados</button>
+  </div>
+</section>
+
+</main></div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 id="modalTitle">Criar</h3><button class="x" id="modalClose" aria-label="Fechar">×</button></div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+<div class="toast" id="toast">Salvo.</div>
+
+<script>
+// ---------- helpers ----------
+const $ = (elId) => document.getElementById(elId);
+
+const money = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fmtDate = (v) => v ? new Date(v + 'T12:00').toLocaleDateString('pt-BR') : '—';
+const genId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+function isCurrentMonth(dateStr) {
+  if (!dateStr) return false;
+  const d = new Date(dateStr + 'T12:00');
+  const now = new Date();
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+}
+
+// ---------- estado (com leitura defensiva do localStorage) ----------
+function loadList(key) {
+  try {
+    const raw = localStorage.getItem('r_' + key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    console.error('Dado corrompido em r_' + key + ', reiniciando essa lista.', e);
+    return [];
+  }
+}
+
+const S = {
+  transactions: loadList('transactions'),
+  tasks: loadList('tasks'),
+  freelas: loadList('freelas'),
+  chapters: loadList('chapters'),
+  ideas: loadList('ideas')
+};
+
+function save() {
+  try {
+    for (const k in S) localStorage.setItem('r_' + k, JSON.stringify(S[k]));
+  } catch (e) {
+    console.error('Erro ao salvar no localStorage', e);
+    toast('Erro ao salvar (armazenamento cheio ou bloqueado).');
+    return;
+  }
+  render();
+  toast('Informação salva.');
+}
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1600);
+}
+
+// ---------- navegação ----------
+const names = {
+  home: 'Home', dashboard: 'Dashboard', finance: 'Finanças', freelas: 'Freelas',
+  act: 'Trabalho ACT', design: 'Design Studio', studies: 'Estudos', book: 'The Pagan Child',
+  house: 'Casa', luke: 'Luke', health: 'Saúde', wishlist: 'Wishlist', goals: 'Metas',
+  ideas: 'Ideias', commands: 'Central de Comandos'
+};
+
+document.querySelectorAll('.nav').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('.nav, .page').forEach((el) => el.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.page).classList.add('active');
+    $('title').textContent = names[btn.dataset.page];
+    $('side').classList.remove('open');
+  };
+});
+
+$('menu').onclick = () => $('side').classList.toggle('open');
+$('modalClose').onclick = closeModal;
+$('modalBg').onclick = (e) => { if (e.target === $('modalBg')) closeModal(); };
+
+function closeModal() { $('modalBg').classList.remove('open'); }
+
+document.querySelectorAll('[data-open]').forEach((btn) => {
+  btn.onclick = () => openModal(btn.dataset.open, btn.dataset.type || '');
+});
+
+// ---------- modal / formulários ----------
+function openModal(kind, prefill = '') {
+  const today = new Date().toISOString().slice(0, 10);
+
+  const forms = {
+    quick: `<div class="quick" style="grid-template-columns:repeat(2,1fr)">
+      <button onclick="openModal('transaction','Despesa')">Despesa</button>
+      <button onclick="openModal('transaction','Receita')">Receita</button>
+      <button onclick="openModal('freela')">Freela</button>
+      <button onclick="openModal('task')">Tarefa</button>
+      <button onclick="openModal('chapter')">Capítulo</button>
+      <button onclick="openModal('idea')">Ideia</button>
+    </div>`,
+    transaction: `<form id="form" class="form">
+      <label>Descrição<input name="description" required maxlength="120"></label>
+      <label>Data<input name="date" type="date" value="${today}" required></label>
+      <label>Tipo<select name="type">
+        <option ${prefill === 'Despesa' ? 'selected' : ''}>Despesa</option>
+        <option ${prefill === 'Receita' ? 'selected' : ''}>Receita</option>
+        <option>Investimento</option>
+      </select></label>
+      <label>Categoria<select name="category">
+        <option>Casa</option><option>Alimentação</option><option>Mercado</option><option>iFood</option>
+        <option>Transporte</option><option>Luke</option><option>Saúde</option><option>Beleza</option>
+        <option>Curso</option><option>Assinaturas</option><option>Compras online</option><option>Lazer</option>
+        <option>Freelas</option><option>Reserva</option><option>Outros</option>
+      </select></label>
+      <label>Valor<input name="value" type="number" min="0.01" step=".01" required></label>
+      <button class="btn primary full">Salvar</button>
+    </form>`,
+    task: `<form id="form" class="form">
+      <label class="full">Tarefa<input name="title" required maxlength="120"></label>
+      <label>Área<select name="area">
+        <option>Pessoal</option><option>Finanças</option><option>ACT</option><option>Design</option>
+        <option>Freelas</option><option>The Pagan Child</option><option>Casa</option><option>Luke</option>
+      </select></label>
+      <label>Prazo<input name="date" type="date" value="${today}"></label>
+      <label>Prioridade<select name="priority"><option>Alta</option><option selected>Média</option><option>Baixa</option></select></label>
+      <label>Status<select name="status"><option>Pendente</option><option>Em andamento</option><option>Concluída</option></select></label>
+      <button class="btn primary full">Salvar</button>
+    </form>`,
+    freela: `<form id="form" class="form">
+      <label>Projeto<input name="project" required maxlength="120"></label>
+      <label>Cliente<input name="client" required maxlength="120"></label>
+      <label>Status<select name="status">
+        <option>Lead</option><option>Orçamento enviado</option><option>Negociação</option>
+        <option>Em andamento</option><option>Entregue</option><option>Pago</option>
+      </select></label>
+      <label>Prazo<input name="date" type="date"></label>
+      <label>Valor<input name="value" type="number" min="0.01" step=".01" required></label>
+      <button class="btn primary full">Salvar</button>
+    </form>`,
+    chapter: `<form id="form" class="form">
+      <label class="full">Título<input name="title" required maxlength="120"></label>
+      <label>Status<select name="status"><option>Ideia</option><option>Rascunho</option><option>Em revisão</option><option>Finalizado</option></select></label>
+      <label>POV<select name="pov"><option>Haia</option><option>Noah</option><option>Outro</option></select></label>
+      <button class="btn primary full">Salvar</button>
+    </form>`,
+    idea: `<form id="form" class="form">
+      <label class="full">Ideia<input name="title" required maxlength="120"></label>
+      <label>Área<select name="area"><option>Renda extra</option><option>Design</option><option>The Pagan Child</option><option>Pessoal</option></select></label>
+      <label>Prioridade<select name="priority"><option>Agora</option><option>Depois</option><option>Futuro</option></select></label>
+      <button class="btn primary full">Salvar</button>
+    </form>`
+  };
+
+  $('modalTitle').textContent = {
+    quick: 'Criar novo', transaction: 'Novo lançamento', task: 'Nova tarefa',
+    freela: 'Novo freela', chapter: 'Novo capítulo', idea: 'Nova ideia'
+  }[kind];
+
+  $('modalContent').innerHTML = forms[kind];
+  $('modalBg').classList.add('open');
+
+  const form = $('form');
+  if (!form) return;
+
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+
+    for (const key in d) {
+      if (typeof d[key] === 'string') d[key] = d[key].trim();
+    }
+
+    if (kind === 'transaction' || kind === 'freela') {
+      const num = Number(d.value);
+      if (!Number.isFinite(num) || num <= 0) {
+        toast('Informe um valor maior que zero.');
+        return;
+      }
+      d.value = num;
+    }
+
+    d.id = genId();
+
+    const targetKey = {
+      transaction: 'transactions', task: 'tasks', freela: 'freelas', chapter: 'chapters', idea: 'ideas'
+    }[kind];
+
+    S[targetKey].unshift(d);
+    save();
+    closeModal();
+  };
+}
+
+function removeItem(key, itemId) {
+  if (!confirm('Excluir este item? Essa ação não pode ser desfeita.')) return;
+  S[key] = S[key].filter((x) => x.id !== itemId);
+  save();
+}
+
+// ---------- render ----------
+function render() {
+  const monthTx = S.transactions.filter((x) => isCurrentMonth(x.date));
+  const incMonth = monthTx.filter((x) => x.type === 'Receita').reduce((a, x) => a + Number(x.value || 0), 0);
+  const expMonth = monthTx.filter((x) => x.type === 'Despesa').reduce((a, x) => a + Number(x.value || 0), 0);
+  const freelasPagosTotal = S.freelas.filter((x) => x.status === 'Pago').reduce((a, x) => a + Number(x.value || 0), 0);
+  const openTasks = S.tasks.filter((x) => x.status !== 'Concluída');
+
+  $('balance').textContent = money(incMonth - expMonth);
+  $('dashBalance').textContent = money(incMonth - expMonth);
+  $('income').textContent = money(incMonth);
+  $('expense').textContent = money(expMonth);
+  $('extra').textContent = money(freelasPagosTotal);
+  $('dashExtra').textContent = money(freelasPagosTotal);
+  $('tasksCount').textContent = openTasks.length;
+
+  $('taskList').innerHTML = openTasks.length
+    ? openTasks.slice(0, 5).map((x) => `<div><span><b>${esc(x.title)}</b><small>${esc(x.area)} • ${fmtDate(x.date)}</small></span><span class="badge">${esc(x.priority)}</span></div>`).join('')
+    : '<div class="empty">Nenhuma tarefa.</div>';
+
+  $('transactions').innerHTML = S.transactions.map((x) => `<tr>
+      <td>${fmtDate(x.date)}</td><td>${esc(x.description)}</td><td><span class="badge">${esc(x.type)}</span></td>
+      <td>${esc(x.category)}</td><td>${money(x.value)}</td>
+      <td><button class="btn" onclick="removeItem('transactions','${x.id}')">Excluir</button></td>
+    </tr>`).join('');
+  $('transactionsEmpty').style.display = S.transactions.length ? 'none' : 'block';
+
+  $('freelasTable').innerHTML = S.freelas.map((x) => `<tr>
+      <td>${esc(x.project)}</td><td>${esc(x.client)}</td><td><span class="badge">${esc(x.status)}</span></td>
+      <td>${fmtDate(x.date)}</td><td>${money(x.value)}</td>
+      <td><button class="btn" onclick="removeItem('freelas','${x.id}')">Excluir</button></td>
+    </tr>`).join('');
+  $('freelasEmpty').style.display = S.freelas.length ? 'none' : 'block';
+
+  $('chaptersCount').textContent = S.chapters.length;
+  $('chapterList').innerHTML = S.chapters.length
+    ? S.chapters.map((x) => `<div><span><b>${esc(x.title)}</b><small>${esc(x.pov)} • ${esc(x.status)}</small></span><button class="btn" onclick="removeItem('chapters','${x.id}')">Excluir</button></div>`).join('')
+    : '<div class="empty">Nenhum capítulo.</div>';
+
+  $('ideaList').innerHTML = S.ideas.length
+    ? S.ideas.map((x) => `<div><span><b>${esc(x.title)}</b><small>${esc(x.area)} • ${esc(x.priority)}</small></span><button class="btn" onclick="removeItem('ideas','${x.id}')">Excluir</button></div>`).join('')
+    : '<div class="empty">Nenhuma ideia registrada.</div>';
+}
+
+// ---------- backup: exportar / importar ----------
+$('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
+  a.download = 'raphie-os-backup.json';
+  a.click();
+};
+
+$('importBtn').onclick = () => $('importFile').click();
+
+$('importFile').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    const keys = ['transactions', 'tasks', 'freelas', 'chapters', 'ideas'];
+    const isValid = keys.every((k) => Array.isArray(data[k]));
+
+    if (!isValid) {
+      toast('Arquivo inválido: formato de backup não reconhecido.');
+      return;
+    }
+    if (!confirm('Importar este backup vai SUBSTITUIR todos os dados atuais. Continuar?')) return;
+
+    keys.forEach((k) => { S[k] = data[k]; });
+    save();
+    toast('Backup importado com sucesso.');
+  } catch (err) {
+    console.error(err);
+    toast('Erro ao importar: arquivo não é um JSON válido.');
+  } finally {
+    e.target.value = '';
+  }
+};
+
+$('clear').onclick = () => {
+  if (!confirm('Apagar todos os dados locais? Essa ação não pode ser desfeita.')) return;
+  for (const k in S) S[k] = [];
+  save();
+};
+
+// ---------- atalhos de teclado ----------
+document.addEventListener('keydown', (e) => {
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+
+  if ((e.ctrlKey || e.metaKey) && k === 'k') {
+    e.preventDefault();
+    openModal('quick');
+  } else if ({ d: 1, r: 1, t: 1, f: 1, c: 1, i: 1 }[k]) {
+    const map = { d: 'transaction', r: 'transaction', t: 'task', f: 'freela', c: 'chapter', i: 'idea' };
+    openModal(map[k], k === 'd' ? 'Despesa' : k === 'r' ? 'Receita' : '');
+  } else if (k === 'escape') {
+    closeModal();
+  }
+});
+
+// ---------- init ----------
+$('date').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+render();
+</script>
+</body>
+</html>
